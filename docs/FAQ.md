@@ -4,7 +4,7 @@
 
 Ubuntu restricts unprivileged user namespaces through AppArmor
 (`kernel.apparmor_restrict_unprivileged_userns=1`).  The `bwrap` from the pixi
-environment — `<repo>/.pixi/envs/default/bin/bwrap`, which the fleet scripts put
+environment — `<repo>/.pixi/envs/default/bin/bwrap`, which the agent session scripts put
 first on `PATH` — has no AppArmor profile, so the kernel refuses bwrap's uid map
 and `scripts/fleet/run_*_h4l.sh` exits before the agent starts.  This is a host
 policy, not a repository bug.  `pixi run check` includes `checks/sandbox_check.py`, so a host with this
@@ -54,7 +54,7 @@ rm -rf "$d"
 
 Only `bwrap: True` matters: the runner prefers bwrap, and `mode: bwrap` confirms
 it.  `unshare -rn` can remain `False`, because only the pixi bwrap is exempted.
-The fleet launchers put that bwrap first on `PATH` themselves; a bare
+The agent session scripts put that bwrap first on `PATH` themselves; a bare
 `scripts/fleet/dev_sandbox.sh ...` from a shell without that prefix picks
 `/usr/bin/bwrap` and still fails.
 
