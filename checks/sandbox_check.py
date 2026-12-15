@@ -26,7 +26,6 @@ def main() -> int:
         print("sandbox check: SKIP (SBH_SKIP_SANDBOX_CHECK=1)")
         return 0
 
-    # The fleet launchers put the pixi bin first; test the bwrap they actually run.
     fleet_bin = ROOT / ".pixi" / "envs" / "default" / "bin"
     if fleet_bin.is_dir():
         os.environ["PATH"] = f"{fleet_bin}:{os.environ.get('PATH', '')}"
@@ -42,7 +41,7 @@ def main() -> int:
         try:
             version = subprocess.run([bwrap, "--version"], capture_output=True, text=True, timeout=10
                                      ).stdout.strip().splitlines()[0]
-        except Exception:  # noqa: BLE001 - only decoration
+        except Exception:  # noqa: BLE001
             pass
     print(f"  bwrap: {bwrap or '(not found)'}" + (f" ({version})" if version else ""))
     print(f"  unshare: {shutil.which('unshare') or '(not found)'}")
@@ -50,7 +49,6 @@ def main() -> int:
     if os.environ.get("SBH_SANDBOX"):
         print(f"  SBH_SANDBOX={os.environ['SBH_SANDBOX']} (overrides the host probes)")
 
-    # A root verifier container is isolated by setpriv; it has no dev sessions to test.
     setpriv_container = os.geteuid() == 0 and mode == "setpriv"
     dev_err = ""
     fails = []
@@ -68,7 +66,7 @@ def main() -> int:
                     fails.append(f"dev_sandbox.sh exited {p.returncode}")
                     for line in dev_err.splitlines()[-6:]:
                         print(f"    | {line}")
-            except Exception as e:  # noqa: BLE001 - a missing or hung wrapper is a failure
+            except Exception as e:  # noqa: BLE001
                 fails.append(f"dev_sandbox.sh failed: {type(e).__name__}: {e}")
     if not bwrap_ok and not setpriv_container:
         fails.append("bwrap is not usable")
