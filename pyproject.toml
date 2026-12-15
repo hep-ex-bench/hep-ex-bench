@@ -6,12 +6,13 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.scripts]
-sbh = "sbh.cli:main"
+hench = "sbh.cli:main"
+sbh = "sbh.cli:main"   # the earlier name, kept as an alias
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["sbh*", "tasks*"]
+include = ["sbh*", "hench*", "tasks*"]
 namespaces = false
